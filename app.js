@@ -6,6 +6,16 @@ const start = byId("play");
 const save = byId("save");
 const download = byId("download");
 const shelf = byId("shelf");
+const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Pages serves video/mp4 for playback. The raw copy is an octet-stream file download.
+const rawRoot = "https://raw.githubusercontent.com/protoubebrwtywb-pixel/Furkanweb/main/";
+const saveLabel = appleMobile ? "حفظ في الصور" : "حفظ ومشاركة";
+const downloadHelp = byId("ios-help").textContent;
+if (appleMobile) {
+  byId("download-label").textContent = "تنزيل للملفات";
+  byId("ios-help").hidden = false;
+}
 let current, selected, timer, pendingShare, shareFile;
 const urlFor = (video, file) => "media/" + encodeURIComponent(video.id) + "/" + encodeURIComponent(file);
 const fragment = (video, index) => "#" + video.id + (index ? "/" + index : "");
@@ -28,15 +38,17 @@ function selectEdition(index, rememberPosition) {
   pendingShare = null;
   shareFile = null;
   save.disabled = false;
-  label(save, "حفظ ومشاركة");
+  if (appleMobile) byId("ios-help").textContent = downloadHelp;
+  label(save, saveLabel);
   byId("error").hidden = true;
   [...byId("variants").children].forEach((e,i) => e.setAttribute("aria-pressed", String(i === index)));
-  download.href = urlFor(current,info.file);
+  const media = urlFor(current,info.file);
+  download.href = appleMobile ? rawRoot + media : media;
   download.download = info.file;
   download.setAttribute("aria-label", "تنزيل الفيديو " + info.label);
   byId("mb").textContent = (info.bytes / 1000000).toFixed(1) + " MB";
   player.preload = pos || resume ? "metadata" : "none";
-  player.src = download.href;
+  player.src = media;
   player.controls = Boolean(pos || resume);
   start.hidden = player.controls;
   if (pos) player.onloadedmetadata = () => {
@@ -146,7 +158,7 @@ byId("copy").onclick = async () => {
 
 // On iOS, the share sheet needs its own user gesture after fetching a large MP4.
 if (navigator.canShare && navigator.share) {
-  try {save.hidden = !navigator.canShare({files:[new File([""],"reel.mp4",{type:"video/mp4"})]});}
+  try {save.hidden = !navigator.canShare({files:[new File(["video"],"reel.mp4",{type:"video/mp4"})]});}
   catch {save.hidden = true;}
 }
 save.onclick = async () => {
@@ -160,17 +172,21 @@ save.onclick = async () => {
   save.disabled = true;
   label(save,"جاري التجهيز…");
   try {
-    const result = await fetch(download.href,{signal:req.signal});
+    const result = await fetch(player.src,{signal:req.signal});
     if (!result.ok) throw Error("fetch");
     const file = new File([await result.blob()], download.download, {type:"video/mp4"});
     if (req.signal.aborted) return;
     if (file.size !== current.editions[selected].bytes || !navigator.canShare({files:[file]})) throw Error("share");
     shareFile = file;
-    label(save,"فتح خيارات الحفظ");
-    notify("الفيديو جاهز، اضغط لفتح خيارات الحفظ");
+    label(save,appleMobile ? "اضغط لحفظ الفيديو" : "فتح خيارات الحفظ");
+    if (appleMobile) byId("ios-help").textContent = "من قائمة المشاركة اختار «حفظ الفيديو» حتى ينحفظ بالصور.";
+    if (navigator.userActivation?.isActive) {
+      try {await navigator.share({files:[file],title:current.title});}
+      catch(err) {if (err.name !== "AbortError") notify("اضغط لفتح خيارات الحفظ");}
+    } else {notify("الفيديو جاهز، اضغط لفتح خيارات الحفظ");}
   } catch(err) {
     if (!req.signal.aborted) {
-      label(save,"حفظ ومشاركة");
+      label(save,saveLabel);
       notify("استخدم زر تنزيل الفيديو");
     }
   } finally {
