@@ -2,6 +2,7 @@
 window.furkanVideos = [
   {
     id: "duaa-trio",
+    revision: 2,
     title: "مرطّبات دكتور كلينك",
     client: "صيدلية دعاء",
     type: "ريل إعلاني",
@@ -11,8 +12,8 @@ window.furkanVideos = [
     poster: "Pearls-cover.jpg",
     captions: "ar.vtt",
     editions: [
-      {label: "مع الموسيقى", file: "duaa-trio.mp4", bytes: 18421968, icon: "music"},
-      {label: "التعليق فقط", file: "Pearls-voice.mp4", bytes: 18389469, icon: "mic"}
+      {label: "مع الموسيقى", file: "duaa-trio.mp4", bytes: 18422435, icon: "music"},
+      {label: "التعليق فقط", file: "Pearls-voice.mp4", bytes: 18382519, icon: "mic"}
     ]
   },
   {

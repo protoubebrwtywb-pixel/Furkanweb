@@ -17,7 +17,8 @@ if (appleMobile) {
   byId("ios-help").hidden = false;
 }
 let current, selected, timer, pendingShare, shareFile;
-const urlFor = (video, file) => "media/" + encodeURIComponent(video.id) + "/" + encodeURIComponent(file);
+const urlFor = (video, file) => "media/" + encodeURIComponent(video.id) + "/" + encodeURIComponent(file) +
+  (video.revision ? "?v=" + encodeURIComponent(video.revision) : "");
 const fragment = (video, index) => "#" + video.id + (index ? "/" + index : "");
 const notify = text => {
   clearTimeout(timer);
